@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Business zakat, line by line</title>
+<meta name="description" content="Work out a business's zakat from its balance sheet, line by line, by the National Zakat Foundation's published method. Your figures stay in your browser.">
+<!-- connect-src 'none': the page cannot send anything anywhere (no fetch, no beacons, no sockets), so the figures can't leave. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Business zakat, line by line</h1>
+    <p class="sub">By the National Zakat Foundation’s <i>Zakat for Businesses</i> guide (2025), with its page on every line. Your figures stay in this browser: no account, nothing saved, nothing sent.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <p id="demoNote" class="demo" hidden>Showing a made-up corner shop, <b>Hillside Grocers</b>, whose owner says paying zakat now would stop them paying this year’s debts. Change any figure, paste your own, or <button type="button" class="link" id="clearBtn">start with a blank sheet</button>.</p>
+
+  <section class="controls" aria-label="About the business">
+    <fieldset class="seg joined" id="entity">
+      <legend>How is the business set up?</legend>
+      <label><input type="radio" name="entity" value="sole_trader" checked> Sole trader</label>
+      <label><input type="radio" name="entity" value="partnership"> Partnership</label>
+      <label><input type="radio" name="entity" value="limited_company"> Limited company</label>
+    </fieldset>
+
+    <div class="field-group">
+      <p class="legend">Gross margin, to value stock at selling price (p.7)</p>
+      <div class="fields">
+        <label>Sales <input id="sales" inputmode="decimal" autocomplete="off" placeholder="£0.00"></label>
+        <label>Cost of goods sold <input id="cogs" inputmode="decimal" autocomplete="off" placeholder="£0.00"></label>
+        <span class="or">or</span>
+        <label>Margin % <input id="marginPct" inputmode="decimal" autocomplete="off"></label>
+      </div>
+      <p class="hint" id="marginOut" aria-live="polite"></p>
+    </div>
+
+    <div class="field-group">
+      <label class="legend" for="nisab">Nisab today (optional)</label>
+      <div class="fields"><input id="nisab" inputmode="decimal" autocomplete="off" placeholder="£0.00" aria-describedby="nisabHint"></div>
+      <p class="hint" id="nisabHint"><a href="https://nzf.org.uk/nisab/" rel="noopener">NZF’s figure for today</a></p>
+    </div>
+
+    <div id="partnersBox" class="field-group" hidden>
+      <p class="legend">Partners and their shares (p.8)</p>
+      <div id="partners"></div>
+      <button type="button" class="ghost" id="addPartner">Add a partner</button>
+    </div>
+  </section>
+
+  <div id="stop" class="stop" role="alert" hidden></div>
+
+  <div class="sheet" id="sheet">
+    <section aria-label="Your balance sheet">
+      <div class="scroll">
+        <table class="lines">
+          <thead><tr><th scope="col">Line</th><th scope="col" class="n">Balance</th><th scope="col">What it is</th><th scope="col" class="n">Counts</th><th scope="col"><span class="sr">Remove</span></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button type="button" id="addLine">Add a line</button>
+        <button type="button" class="ghost" id="pasteToggle" aria-expanded="false" aria-controls="pasteBox">Paste from a spreadsheet</button>
+        <button type="button" class="ghost" id="demoBtn">Load the demo shop</button>
+      </div>
+      <div id="pasteBox" class="paste" hidden>
+        <label for="pasteText">Copy the rows from Excel or Google Sheets (line name, then the amount, or debit and credit columns) and paste them here. Each line is sorted for you to check.</label>
+        <textarea id="pasteText" rows="6" placeholder="Bank&#9;18400&#10;Stock&#9;42000&#10;VAT&#9;&#9;3100"></textarea>
+        <div class="actions"><button type="button" id="pasteGo">Add these lines</button><span class="hint" id="pasteOut" aria-live="polite"></span></div>
+      </div>
+    </section>
+
+    <aside class="result" aria-label="Your zakat">
+      <p class="lbl" id="dueLbl">Zakat due</p>
+      <p class="big" id="due" aria-describedby="dueLbl">£0.00</p>
+      <p class="sr" id="status" role="status" aria-live="polite"></p>
+      <p class="sum" id="sum"></p>
+      <fieldset class="seg ask-card" id="payBoth">
+        <legend>Could you pay your debts due in the next 12 months <i>and</i> your zakat? <span class="pgi">(p.6)</span></legend>
+        <label><input type="radio" name="payBoth" value="yes"> Yes</label>
+        <label><input type="radio" name="payBoth" value="no"> No, zakat would stop me</label>
+      </fieldset>
+      <p class="warn" id="warn" hidden></p>
+      <p class="safe" id="safe" hidden></p>
+      <div id="shares"></div>
+      <a class="give" href="https://www.launchgood.com/zakat" rel="noopener">Give it through LaunchGood</a>
+      <p class="fine">One published method, shown line by line. It is not a ruling: where your situation is unusual, check with a scholar or NZF.</p>
+    </aside>
+  </div>
+
+  <section class="method" aria-labelledby="mh">
+    <h2 id="mh">The method, in brief</h2>
+    <div class="cols">
+      <p><b>Counts (p.3):</b> cash in the bank and till, money owed to you for goods, and money you lent as cash. <b>Stock (p.4, 7):</b> what you bought to resell counts at its selling price: from a balance sheet at cost, NZF says add your gross margin. The full selling price is shown too, to be on the safe side.</p>
+      <p><b>Left out (p.3):</b> money owed to you for services, things paid in advance, vans, fittings, equipment, property and goodwill. <b>Comes off (p.6):</b> debts due now; debts due within 12 months only if paying zakat would stop you paying them; never the interest, next month’s rent and bills, or loan repayments beyond 12 months.</p>
+      <p><b>The rate (p.7):</b> 2.5% of what’s left, once it is above the nisab. <b>Not covered:</b> NZF’s guide is for sole owners and partnerships, so for a limited company this page stops and points you to ask. Method: National Zakat Foundation, <i>Zakat for Businesses: A Straightforward Guide for Business Owners</i> (2025).</p>
+    </div>
+  </section>
+</main>
+
+<div class="stickbar" id="stickbar" aria-hidden="true"><span>Zakat due</span><b id="dueBar">£0.00</b></div>
+
+<footer class="wrap foot">Made for the BuildGood Ramadan Global Buildathon, December 2026. The demo shop and its figures are made up.</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

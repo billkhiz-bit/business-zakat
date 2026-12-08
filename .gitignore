@@ -1,0 +1,11 @@
+node_modules/
+.wrangler/
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+# Never commit real accounts: demo and test figures are made up and live in code.
+*.xlsx
+*.csv
+!test/fixtures/*.csv

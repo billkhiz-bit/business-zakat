@@ -1,0 +1,121 @@
+/* An accountant's working paper that ends in a gift: lines on the left, the zakat due standing apart in green
+   (zakat means growth and purity). Manrope for headings and the result, Source Sans 3 with tabular figures. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#101413);--ink:light-dark(#17201d,#e6ece9);--soft:light-dark(#56625e,#9eaca7);
+  --line:light-dark(#dfe4e1,#2a3431);--field:light-dark(#ffffff,#161d1b);--tint:light-dark(#f4f6f5,#161d1b);
+  --green:light-dark(#0b6b4f,#5fd1a6);--on-green:light-dark(#ffffff,#08231b);--greent:light-dark(#e7f3ee,#14302a);
+  --red:light-dark(#a8232b,#ff8f95);--amber:light-dark(#8a5d00,#ffc95c);--amberb:light-dark(#c98a00,#b38a2e)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--green);color:var(--on-green);padding-top:calc(env(safe-area-inset-top,0px) + clamp(22px,3.5vw,40px));padding-bottom:clamp(18px,3vw,32px)}
+h1{font:800 clamp(30px,4.2vw,46px)/1.05 Manrope,sans-serif;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h2{font:800 22px/1.2 Manrope,sans-serif;margin:0 0 10px}
+.sub{margin:0;max-width:72ch;font-size:17px}
+main{padding-top:20px}
+.demo{background:var(--greent);border-radius:10px;padding:10px 14px;margin:0 0 16px}
+button,.give{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--green);background:var(--green);color:var(--on-green);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button.ghost{background:transparent;color:var(--green)}
+button.link{min-height:0;padding:0;border:0;background:none;color:var(--green);text-decoration:underline;font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--amberb);outline-offset:2px}
+a{color:var(--green)}
+.controls{display:grid;gap:14px 28px;grid-template-columns:minmax(0,1fr);margin-bottom:22px}
+@media(min-width:960px){.controls{grid-template-columns:max-content minmax(0,1fr) max-content}#partnersBox{grid-column:1/-1}}
+.controls input[inputmode=decimal]{width:7.5em}
+.controls #marginPct{width:5em}
+/* The business type as one joined bar, so the three choices sit on one line */
+.controls>*{align-self:start}
+.seg.joined{display:inline-flex;flex-wrap:wrap;align-items:flex-start}
+.seg.joined legend{flex-basis:100%}
+.seg.joined label{margin:0;border-radius:0;padding:0 12px;font-size:15px}
+.seg.joined label:first-of-type{border-radius:8px 0 0 8px}
+.seg.joined label:last-of-type{border-radius:0 8px 8px 0}
+.seg.joined label+label{margin-left:-1px}
+fieldset{border:0;margin:0;padding:0}
+legend,.legend{font-weight:600;margin:0 0 6px;padding:0;display:block}
+.seg label{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0 6px 6px 0;padding:0 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.seg label:has(input:checked){border:2px solid var(--green);background:var(--greent)}
+.seg input{accent-color:var(--green)}
+.fields{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end}
+.fields label{display:grid;gap:2px;font-size:14px;color:var(--soft)}
+.or{color:var(--soft);padding-bottom:10px}
+input,select,textarea{font:16px "Source Sans 3",sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 10px}
+input[inputmode=decimal]{width:9.5em;text-align:right;font-variant-numeric:tabular-nums}
+#marginPct{width:6em}
+input[aria-invalid=true]{border-color:var(--red)}
+textarea{width:100%;min-height:120px}
+.hint{font-size:14px;color:var(--soft);margin:4px 0 0}
+.stop{background:light-dark(#fff4f4,#2b1719);border:1px solid var(--red);border-radius:10px;padding:14px 16px;margin:0 0 18px}
+.sheet{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.sheet{grid-template-columns:minmax(0,1fr) 320px}.result{position:sticky;top:16px}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;font-size:14px;color:var(--soft);border-bottom:2px solid var(--ink);padding:6px 8px 6px 0;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:6px 8px 6px 0;vertical-align:middle}
+th.n,td.n{text-align:right}
+.lines input.name{width:100%;min-width:9em}
+.lines select{width:100%;max-width:17em}
+.lines input.amt{width:8em}
+.lines td.catcell{min-width:13em}
+.intl{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:13px;color:var(--soft)}
+.lines input.amt.small{width:7em;min-height:36px;padding:4px 8px;font-size:15px}
+.ask-card{margin:2px 0 12px}
+.ask-card legend{font-size:15px;line-height:1.35}
+.ask-card label{background:var(--field);padding:0 10px;font-size:15px}
+.pgi{font-weight:400;color:var(--soft)}
+.lines td.counts{font-weight:600;min-width:7.5em;max-width:9.5em;line-height:1.3}
+.counts.out{color:var(--soft);font-weight:400;font-size:14px}.counts.off{color:var(--red)}
+.lines td.counts:not(.out){white-space:nowrap}
+.pg{display:block;font-size:13px;color:var(--soft)}
+.ask{display:block;font-size:13px;color:var(--amber)}
+/* A line waiting for the owner's OK: an amber edge, and one button to confirm the suggestion */
+.lines tr.needs td:first-child{box-shadow:inset 3px 0 0 var(--amberb);padding-left:8px}
+.lines button.ok{min-height:32px;margin-top:4px;padding:0 10px;font-size:14px;background:transparent;color:var(--green);text-align:left}
+.lines button.x{min-height:36px;min-width:36px;padding:0;background:transparent;color:var(--soft);border-color:var(--line)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.paste{background:var(--tint);border-radius:10px;padding:12px 14px}
+.paste label{display:block;margin:0 0 8px;font-size:15px}
+.result{background:var(--greent);border-radius:12px;padding:18px;align-self:start}
+.result .lbl{margin:0;color:var(--soft)}
+.big{font:800 clamp(38px,4.4vw,50px)/1 Manrope,sans-serif;color:var(--green);margin:6px 0 8px;white-space:nowrap}
+.big.muted{color:var(--soft)}
+.sum{margin:0 0 10px;font-variant-numeric:tabular-nums}
+.warn{margin:0 0 10px;color:var(--amber);font-weight:600}
+.safe{border-top:1px solid var(--line);padding-top:10px;margin:0 0 12px;font-size:15px}
+.shares{margin:0 0 12px;padding:0;list-style:none;font-size:15px}
+.shares li{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:6px 0}
+.give{width:100%}
+.fine{font-size:14px;color:var(--soft);margin:12px 0 0}
+.partner{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.partner input.pname{width:12em}.partner input.share{width:6em;text-align:right}
+.method{margin:36px 0 10px;border-top:2px solid var(--ink);padding-top:16px}
+.cols{display:grid;gap:12px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.cols p{margin:0}
+.foot{font-size:14px;color:var(--soft);padding-top:12px;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.stickbar{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:959px){
+  .stickbar{display:flex;position:fixed;left:0;right:0;bottom:0;justify-content:space-between;align-items:center;background:var(--green);color:var(--on-green);padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));font-size:15px;z-index:5}
+  .stickbar b{font:800 22px Manrope,sans-serif}
+}
+@media(max-width:700px){
+  .seg.joined{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .seg.joined legend{grid-column:1/-1}
+  .seg.joined label{padding:4px 8px;line-height:1.2;font-size:14px}
+  .lines thead{display:none}
+  /* Each line becomes a small card: name and remove; balance and interest; what it is; what it counts for. */
+  .lines tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .lines td{border:0;padding:0}
+  .lines td.namecell{grid-area:1/1/2/3}
+  .lines td.xcell{grid-area:1/3/2/4}
+  .lines td.balcell{grid-area:2/1/3/2}
+  .lines td.counts{grid-area:2/2/3/4;align-self:end;padding-bottom:10px}
+  .lines td.catcell{grid-area:3/1/4/4;min-width:0}
+  .lines td.n{text-align:left}
+  .lines input.amt{width:100%}
+  .lines input.name{min-width:0}
+  .lines select{max-width:none;width:100%}
+  .lines td[data-l]::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft)}
+}
+@media(prefers-reduced-motion:no-preference){.big{transition:color .2s}}
