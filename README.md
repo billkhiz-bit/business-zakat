@@ -26,6 +26,12 @@ Built for the BuildGood Ramadan Global Buildathon (7 to 13 December 2026). All c
   [NZF's live figure](https://nzf.org.uk/nisab/) (no stored figure to go stale).
 - Partnerships: each partner's share (p.8), with pennies shared out so the figures add up to the total.
 - Limited companies: the guide doesn't cover them, so the page stops and says where to ask.
+- **Print or save my working**: one page with every line, what it counted for and its NZF page, the totals, your
+  answer to the 12-month question, the safe-side figure and the nisab, to hand to an accountant or a scholar.
+  It uses the browser's own print (or "Save as PDF"), so nothing is sent; the browser's Print menu prints the
+  same page.
+
+Live: https://business-zakat.pages.dev
 
 Method: National Zakat Foundation, *Zakat for Businesses: A Straightforward Guide for Business Owners* (2025).
 The page shows one published method; it is not a ruling.
@@ -46,7 +52,7 @@ paying zakat would stop them paying their debts, £1,532.25 when it wouldn't, an
 ## Run it
 
 ```
-npm test                       # the method, word rules, paste reader and money helpers (Node 20+)
+npm test                       # the method, the printed working, word rules, paste reader and money helpers (Node 20+)
 npx wrangler pages dev site    # or any static server pointed at site/
 ```
 
@@ -57,6 +63,7 @@ All amounts are whole pence and the margin is held as an exact fraction, so tota
 ```
 site/index.html, styles.css, app.js   the page
 site/src/method.js                    NZF's method (tested)
+site/src/working.js                   the working in words, for the screen and the printout (tested)
 site/src/classify.js                  word rules for line names
 site/src/paste.js                     spreadsheet and CSV reader
 site/src/money.js                     pence in and out

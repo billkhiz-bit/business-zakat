@@ -28,7 +28,7 @@
       <legend>How is the business set up?</legend>
       <label><input type="radio" name="entity" value="sole_trader" checked> Sole trader</label>
       <label><input type="radio" name="entity" value="partnership"> Partnership</label>
-      <label><input type="radio" name="entity" value="limited_company"> Limited company</label>
+      <label><input type="radio" name="entity" value="limited_company"> <span class="long">Limited company</span><span class="short">Ltd company</span></label>
     </fieldset>
 
     <div class="field-group">
@@ -82,7 +82,7 @@
       <p class="big" id="due" aria-describedby="dueLbl">£0.00</p>
       <p class="sr" id="status" role="status" aria-live="polite"></p>
       <p class="sum" id="sum"></p>
-      <fieldset class="seg ask-card" id="payBoth">
+      <fieldset class="seg ask-card" id="payBoth" tabindex="-1">
         <legend>Could you pay your debts due in the next 12 months <i>and</i> your zakat? <span class="pgi">(p.6)</span></legend>
         <label><input type="radio" name="payBoth" value="yes"> Yes</label>
         <label><input type="radio" name="payBoth" value="no"> No, zakat would stop me</label>
@@ -91,6 +91,7 @@
       <p class="safe" id="safe" hidden></p>
       <div id="shares"></div>
       <a class="give" href="https://www.launchgood.com/zakat" rel="noopener">Give it through LaunchGood</a>
+      <button type="button" class="ghost printbtn" id="printBtn">Print or save my working</button>
       <p class="fine">One published method, shown line by line. It is not a ruling: where your situation is unusual, check with a scholar or NZF.</p>
     </aside>
   </div>
@@ -105,9 +106,14 @@
   </section>
 </main>
 
-<div class="stickbar" id="stickbar" aria-hidden="true"><span>Zakat due</span><b id="dueBar">£0.00</b></div>
+<!-- Phones: the figure pinned to the bottom (a copy of #due, so hidden from screen readers), and a link to the one
+     question that changes it, which sits below every line. -->
+<div class="stickbar" id="stickbar"><span class="bl"><span aria-hidden="true">Zakat due</span><a id="barAsk" href="#payBoth" hidden></a></span><b id="dueBar" aria-hidden="true">£0.00</b></div>
 
 <footer class="wrap foot">Made for the BuildGood Ramadan Global Buildathon, December 2026. The demo shop and its figures are made up.</footer>
+
+<!-- Filled just before printing (app.js renderWorking); shown only on paper. -->
+<section id="working" class="working" aria-label="Your working, for printing"></section>
 
 <script type="module" src="app.js"></script>
 </body>

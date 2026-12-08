@@ -21,16 +21,18 @@ export const CATEGORIES = {
   loan_out:       { label: 'Money you lent as cash', treatment: 'counts', page: '3' },
   service_debtor: { label: 'Owed to you for services', treatment: 'excluded', page: '3' },
   prepayment:     { label: 'Paid in advance', treatment: 'excluded', page: '3' },
-  fixed_asset:    { label: 'Fixed assets (vans, fittings, equipment, property)', treatment: 'excluded', page: '3' },
-  intangible:     { label: 'Goodwill, trade marks and other intangibles', treatment: 'excluded', page: '3' },
+  // Labels are kept short enough to show whole in the sheet's dropdown; the method notes give the long form.
+  fixed_asset:    { label: 'Vans, equipment and property', treatment: 'excluded', page: '3' },
+  intangible:     { label: 'Goodwill and trade marks', treatment: 'excluded', page: '3' },
   due_now:        { label: 'Debts due now', treatment: 'liability', due: 'now', page: '6' },
   due_12m:        { label: 'Debts due within 12 months', treatment: 'liability', due: 'within_12_months', page: '6' },
-  loan_next_12m:  { label: 'Loan repayments due in the next 12 months', treatment: 'liability', due: 'within_12_months', page: '6' },
+  // "Repaid": only the repayments falling due within 12 months, not the whole loan balance (p.6).
+  loan_next_12m:  { label: 'Loan repaid within 12 months', treatment: 'liability', due: 'within_12_months', page: '6' },
   running_costs:  { label: "Next month's rent and bills", treatment: 'liability', due: 'never', page: '6' },
-  loan_later:     { label: 'Loan repayments due after 12 months', treatment: 'liability', due: 'never', page: '6' },
-  sales:          { label: 'Sales (for the gross margin)', treatment: 'margin', page: '7' },
-  cost_of_sales:  { label: 'Cost of goods sold (for the gross margin)', treatment: 'margin', page: '7' },
-  equity:         { label: "Owner's capital, drawings and reserves", treatment: 'ignored', page: null },
+  loan_later:     { label: 'Loan repaid after 12 months', treatment: 'liability', due: 'never', page: '6' },
+  sales:          { label: 'Sales', treatment: 'margin', page: '7' },
+  cost_of_sales:  { label: 'Cost of goods sold', treatment: 'margin', page: '7' },
+  equity:         { label: 'Capital, drawings, reserves', treatment: 'ignored', page: null },
   pl_other:       { label: 'Other income and expenses', treatment: 'ignored', page: null },
 };
 
@@ -83,9 +85,14 @@ export function stockValues(costPence, margin) {
 export function liabilityDeduction(line, answers) {
   // Bill's rule (8 Dec): one answer covers every debt due within 12 months; interest never comes off, debts due
   // now included; a balance smaller than its interest deducts nothing rather than a negative.
-  const eligible = line.due === 'now' || (line.due === 'within_12_months' && answers?.cannotPayBoth === true);
-  if (!eligible) return 0;
+  if (!isDeductible(line, answers)) return 0;
   return Math.max(0, line.amountPence - (line.interestPence || 0));
+}
+
+/** May this debt come off at all (before its interest is taken out)? Due now: yes. Within 12 months: only if the
+ *  owner says paying zakat would stop them paying it. Never: no. */
+export function isDeductible(line, answers) {
+  return line.due === 'now' || (line.due === 'within_12_months' && answers?.cannotPayBoth === true);
 }
 
 /**
@@ -114,6 +121,7 @@ export function computeZakat({ lines, margin = null, answers = {}, nisabPence = 
     }
     let counts = 0;
     let countsRetail = 0;
+    let deductible = false;
     if (cat.treatment === 'counts') {
       counts = countsRetail = line.amountPence;
     } else if (cat.treatment === 'stock') {
@@ -121,13 +129,15 @@ export function computeZakat({ lines, margin = null, answers = {}, nisabPence = 
       counts = v.nzf;
       countsRetail = v.retail;
     } else if (cat.treatment === 'liability') {
+      deductible = isDeductible({ due: cat.due }, answers);
       const off = liabilityDeduction({ ...line, interestPence: line.interestPence || 0, due: cat.due }, answers);
       if (!Number.isInteger(off) || off < 0 || off > line.amountPence) {
         throw new RangeError(`Deduction for "${line.name}" must be between £0 and the amount owed`);
       }
       counts = countsRetail = -off;
     }
-    return { ...line, label: cat.label, treatment: cat.treatment, due: cat.due || null, page: cat.page, counts, countsRetail };
+    // deductible: the debt may come off; its counts can still be 0 when the whole balance is interest.
+    return { ...line, label: cat.label, treatment: cat.treatment, due: cat.due || null, page: cat.page, counts, countsRetail, deductible };
   });
 
   const zakatable = rows.reduce((s, r) => s + r.counts, 0);
