@@ -69,6 +69,7 @@ site/src/paste.js                     spreadsheet and CSV reader
 site/src/money.js                     pence in and out
 site/src/demo.js                      the made-up demo shop
 site/_headers                         security headers for Cloudflare Pages
+site/og.png, favicon.svg              share card (made-up demo figures) and icon
 test/                                 node --test
 ```
 
