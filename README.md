@@ -71,3 +71,7 @@ site/src/demo.js                      the made-up demo shop
 site/_headers                         security headers for Cloudflare Pages
 test/                                 node --test
 ```
+
+## Licence
+
+MIT (see `LICENSE`). The method is the National Zakat Foundation's, credited above; this code only applies it.
