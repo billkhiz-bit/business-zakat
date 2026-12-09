@@ -1,6 +1,6 @@
 # Business zakat, line by line
 
-A small web page that works out a business's zakat from its balance sheet, one line at a time, by the
+A small web page that works out a business's zakat from its balance sheet, one line at a time, using the
 National Zakat Foundation's published method, and shows the NZF page each line rests on.
 
 Built for the BuildGood Ramadan Global Buildathon (7 to 13 December 2026). All code is new for the buildathon.
@@ -19,13 +19,17 @@ Built for the BuildGood Ramadan Global Buildathon (7 to 13 December 2026). All c
   - **Counts** (p.3): cash, money owed to you for goods, money you lent as cash.
   - **Stock** (p.4, 7): at selling price. NZF's way adds your gross margin to cost; the page also shows the
     full selling price, cost ÷ (1 − margin), "to be on the safe side".
-  - **Left out** (p.3): money owed for services, prepayments, fixed assets, goodwill.
+  - **Left out** (p.3): money owed for services, prepayments, fixed assets, goodwill. Property bought to resell
+    counts, at its market value (p.4).
+  - NZF's best way is a stock count on the day; a balance sheet is its last resort (p.6), and the page says so.
+    Stock counted at selling price goes in with a margin of 0%.
   - **Comes off** (p.6): debts due now; debts due within 12 months only if paying zakat would stop you paying
     them; never interest, next month's rent and bills, or loan repayments beyond 12 months.
 - 2.5% of what's left (p.7), with an optional check against the nisab you type from
-  [NZF's live figure](https://nzf.org.uk/nisab/) (no stored figure to go stale).
+  [NZF's live figure](https://nzf.org.uk/nisab/) (the guide itself gives none, and no stored figure goes stale).
 - Partnerships: each partner's share (p.8), with pennies shared out so the figures add up to the total.
-- Limited companies: the guide doesn't cover them, so the page stops and says where to ask.
+- Limited companies: the guide only talks about sole owners and partners (p.8), so the page stops and says
+  where to ask.
 - **Print or save my working**: one page with every line, what it counted for and its NZF page, the totals, your
   answer to the 12-month question, the safe-side figure and the nisab, to hand to an accountant or a scholar.
   It uses the browser's own print (or "Save as PDF"), so nothing is sent; the browser's Print menu prints the
@@ -34,7 +38,7 @@ Built for the BuildGood Ramadan Global Buildathon (7 to 13 December 2026). All c
 Live: https://business-zakat.pages.dev
 
 Method: National Zakat Foundation, *Zakat for Businesses: A Straightforward Guide for Business Owners* (2025).
-The page shows one published method; it is not a ruling.
+The page shows one published method; it is not a ruling. It is not made by or affiliated with NZF.
 
 ## Your figures never leave the browser
 

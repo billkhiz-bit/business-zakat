@@ -2,7 +2,7 @@
   "name": "business-zakat",
   "version": "0.1.0",
   "private": true,
-  "description": "Business zakat, line by line from your balance sheet, by the National Zakat Foundation's published method.",
+  "description": "Business zakat, line by line from your balance sheet, using the National Zakat Foundation's published method.",
   "type": "module",
   "scripts": {
     "test": "node --test \"test/**/*.test.js\""

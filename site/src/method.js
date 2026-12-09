@@ -1,7 +1,7 @@
 // The National Zakat Foundation's business zakat method, line by line.
 // Source: NZF, "Zakat for Businesses: A Straightforward Guide for Business Owners" (2025), pages 3 to 8.
 // Every amount is whole pence. Every category keeps the NZF page it rests on, so the result can show its working.
-// The guide covers sole owners and partnerships; limited companies stop before this code runs (see entityCheck).
+// The guide only talks about sole owners and partners (p.8); limited companies stop before this code runs (see entityCheck).
 
 import { mulDivRound } from './money.js';
 
@@ -194,13 +194,13 @@ export function splitByShare(duePence, partners) {
 }
 
 /**
- * The guide covers sole owners and partners (p.8). For anything else the app stops and says where to ask.
+ * The guide only talks about sole owners and partners (p.8). For anything else the app stops and says where to ask.
  * Returns { ok: true } or { ok: false, reason }.
  */
 export function entityCheck(kind) {
   if (kind === 'sole_trader' || kind === 'partnership') return { ok: true };
   if (kind === 'limited_company') {
-    return { ok: false, reason: "NZF's business guide covers sole owners and partnerships only. For a limited company, ask a scholar or NZF (ask@nzf.org.uk)." };
+    return { ok: false, reason: "NZF's business guide only talks about sole owners and partners (p.8). For a limited company, ask a scholar or NZF (ask@nzf.org.uk)." };
   }
   return { ok: false, reason: 'Tell us how the business is set up first.' };
 }
