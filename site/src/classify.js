@@ -29,7 +29,14 @@ const RULES = [
   [/\b(accruals?)\b/, 'due_12m', 'What is it for? Running costs never come off.'],
   // What the business owns
   [/\b(goodwill|trade ?marks?|patents?|intangibles?|brand)\b/, 'intangible'],
-  [/\b(motor vehicles?|vans?|vehicles?|cars?|fixtures|fittings|equipment|plant|machinery|computers?|property|premises|land|buildings?|furniture|tools|leasehold|freehold|fixed assets?)\b/, 'fixed_asset'],
+  // Property or land bought to resell is stock at its market value (p.4), so these come before "stock" and
+  // "property" can claim them. The owner types the market value, so the line still asks.
+  [/\b(propert(y|ies)|land|plots?|houses?|flats?)\b.*\b(for (re)?sale|to (re)?sell|stock|inventory)\b|\b(stock|inventory)\b.*\bpropert(y|ies)\b|\b(development|trading) (propert(y|ies)|land|sites?)\b/, 'property_resale', 'Is this today’s market value? It counts at that, not at cost (p.4).'],
+  // Property or land on its own could be premises the business uses (left out) or bought to resell (counts, p.4):
+  // only what you mean to resell counts (p.5), so the owner says which. "Property, plant and equipment" is plainly
+  // fixed assets.
+  [/^(?!.*\b(plant|equipment|machinery|premises)\b).*\b(propert(y|ies)|land)\b/, 'fixed_asset', 'Do you use it, or did you buy it to resell? Property bought to resell counts (p.4).'],
+  [/\b(motor vehicles?|vans?|vehicles?|cars?|fixtures|fittings|equipment|plant|machinery|computers?|property|premises|buildings?|furniture|tools|leasehold|freehold|fixed assets?)\b/, 'fixed_asset'],
   [/\b(prepayments?|prepaid|paid (ahead|in advance)|deposits? paid)\b/, 'prepayment'],
   [/\b(stock|inventory|goods for resale|finished goods)\b/, 'stock'],
   [/\b(trade debtors|debtors|accounts receivable|receivables?|owed by|owed to us|owed to you)\b/, 'trade_debtor', 'For goods, or for services? Money owed for services is left out (p.3).'],

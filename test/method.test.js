@@ -14,6 +14,20 @@ test("stock: NZF's figure adds the margin to cost; the retail figure divides by 
   assert.deepEqual(stockValues(4_200_000, margin), { nzf: 5_124_000, retail: 5_384_615 });
 });
 
+test('property bought to resell counts in full at the market value typed, with no margin added (p.4)', () => {
+  const lines = [
+    { name: 'Houses for sale', amountPence: 25_000_000, category: 'property_resale' },
+    { name: 'Stock at cost', amountPence: 4_200_000, category: 'stock' },
+  ];
+  const r = computeZakat({ lines, margin });
+  const house = r.rows.find(x => x.category === 'property_resale');
+  assert.equal(house.counts, 25_000_000, 'the market value, not market value + 22%');
+  assert.equal(house.countsRetail, 25_000_000, 'the safe-side figure is the same: no margin to divide by');
+  assert.equal(house.page, '4');
+  assert.equal(r.zakatable, 25_000_000 + 5_124_000, 'shop stock still gets its margin');
+  assert.equal(r.zakatableRetail - r.zakatable, 5_384_615 - 5_124_000, 'only the shop stock has a safe-side extra');
+});
+
 test('liabilities: what comes off (the rule Bill writes)', () => {
   const need = { cannotPayBoth: true };
   const canPay = { cannotPayBoth: false };

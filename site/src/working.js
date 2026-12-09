@@ -25,6 +25,7 @@ const pct = margin => (100 * margin.num / margin.den).toFixed(2);
 
 function whatText(row, margin) {
   if (row.treatment === 'stock' && margin) return `${row.label}, at selling price: cost + ${pct(margin)}% margin`;
+  if (row.category === 'property_resale') return `${row.label}, at the market value you typed`;
   if (row.treatment === 'liability' && row.deductible && row.interestPence > 0) {
     return `${row.label}, less ${formatPence(row.interestPence)} interest`;
   }

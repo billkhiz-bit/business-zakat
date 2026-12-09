@@ -9,7 +9,7 @@ import { mulDivRound } from './money.js';
 export const RATE = { num: 25, den: 1000 };
 
 /**
- * What each kind of balance-sheet line is, and how NZF treats it.
+ * What each kind of balance-sheet line is, and how NZF treats it. note (optional): how to enter the line's figure.
  * treatment: 'counts' (full amount), 'stock' (retail value), 'excluded' (left out), 'liability' (may come off),
  *            'margin' (a profit-and-loss line used only to work out the gross margin), 'ignored' (not zakat's concern).
  * due (liabilities only): 'now' | 'within_12_months' | 'never'.
@@ -19,6 +19,9 @@ export const CATEGORIES = {
   stock:          { label: 'Stock bought to resell', treatment: 'stock', page: '4, 7' },
   trade_debtor:   { label: 'Owed to you for goods', treatment: 'counts', page: '3' },
   loan_out:       { label: 'Money you lent as cash', treatment: 'counts', page: '3' },
+  // Property bought to resell counts at today's market value (p.4), not at cost plus a shop's gross margin, so the
+  // owner types the market value and it counts in full. note: shown beside the page, as the line's instruction.
+  property_resale: { label: 'Property to resell', treatment: 'counts', page: '4', note: 'type today’s market value' },
   service_debtor: { label: 'Owed to you for services', treatment: 'excluded', page: '3' },
   prepayment:     { label: 'Paid in advance', treatment: 'excluded', page: '3' },
   // Labels are kept short enough to show whole in the sheet's dropdown; the method notes give the long form.

@@ -21,6 +21,16 @@ test('demo, owner cannot pay both: totals add up to £1,349.75', () => {
   assert.equal(w.due, 134_975);
 });
 
+test('property to resell is printed as the market value typed, at page 4', () => {
+  const r = computeZakat({ lines: [{ name: 'Development land', amountPence: 9_000_000, category: 'property_resale' }], margin: null });
+  const w = buildWorking(r, { cannotPayBoth: null, nisabPence: null, marginFrom: null });
+  assert.equal(w.rows[0].what, 'Property to resell, at the market value you typed');
+  assert.equal(w.rows[0].page, 'p.4');
+  assert.equal(w.rows[0].counts, '£90,000.00');
+  assert.equal(w.due, 225_000);
+  assert.doesNotMatch(w.notes.join(' '), /Gross margin/, 'property to resell needs no margin');
+});
+
 test('every line is printed, in order, with its page and what it counted for', () => {
   const w = run(true);
   assert.deepEqual(w.rows.map(r => r.name), HILLSIDE.lines.map(l => l.name));

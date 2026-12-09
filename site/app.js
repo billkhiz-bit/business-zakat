@@ -10,7 +10,7 @@ import { buildWorking, countedText } from './src/working.js';
 
 const $ = id => document.getElementById(id);
 const GROUPS = [
-  ['Counts', ['cash', 'stock', 'trade_debtor', 'loan_out']],
+  ['Counts', ['cash', 'stock', 'property_resale', 'trade_debtor', 'loan_out']],
   ['Left out', ['service_debtor', 'prepayment', 'fixed_asset', 'intangible']],
   ['Debts', ['due_now', 'due_12m', 'loan_next_12m', 'running_costs', 'loan_later']],
   ['For the gross margin', ['sales', 'cost_of_sales']],
@@ -89,7 +89,7 @@ function renderRows() {
       h('td', { class: 'namecell' }, h('input', { class: 'name', value: line.name, 'aria-label': 'Line name', 'data-f': 'name', autocomplete: 'off' })),
       h('td', { class: 'n balcell', 'data-l': 'Balance' }, h('input', { class: 'amt', inputmode: 'decimal', value: line.amountText, 'aria-label': `Balance of “${name}”`, 'data-f': 'amountText', autocomplete: 'off', placeholder: '£0.00' })),
       h('td', { class: 'catcell' }, categorySelect(line),
-        h('span', { class: 'pg', text: cat?.page ? `NZF p.${cat.page}` : '' }),
+        h('span', { class: 'pg', text: cat?.page ? `NZF p.${cat.page}${cat.note ? ` · ${cat.note}` : ''}` : '' }),
         line.ask ? h('span', { class: 'ask', id: `q${line.id}`, text: line.ask }) : null,
         // A suggestion with a question counts only once the owner says it's right (or picks another kind).
         line.ask && line.category ? h('button', { type: 'button', class: 'ok', 'data-ok': line.id, 'aria-label': `Yes, “${cat.label}” is right for “${name}”`, text: 'Yes, that’s right' }) : null,

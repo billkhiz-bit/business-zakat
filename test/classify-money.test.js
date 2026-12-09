@@ -38,6 +38,32 @@ test('common trial-balance names', () => {
   for (const [name, cat] of Object.entries(want)) assert.equal(suggestCategory(name).category, cat, name);
 });
 
+test('property bought to resell is its own line, and asks for the market value (p.4)', () => {
+  for (const name of ['Properties held for resale', 'Property for sale', 'Development land', 'Stock - properties',
+    'Houses for sale', 'Flat for sale', 'Land to resell']) {
+    const s = suggestCategory(name);
+    assert.equal(s.category, 'property_resale', name);
+    assert.equal(s.sure, false, `${name} waits for the owner`);
+    assert.match(s.ask, /market value/, name);
+  }
+});
+
+test('property or land alone asks: used, or bought to resell? Plant and premises do not', () => {
+  for (const name of ['Freehold property', 'Land and buildings', 'Leasehold property']) {
+    const s = suggestCategory(name);
+    assert.equal(s.category, 'fixed_asset', name);
+    assert.equal(s.sure, false, `${name} waits for the owner`);
+    assert.match(s.ask, /resell/, name);
+  }
+  for (const name of ['Property, plant and equipment', 'Premises', 'Freehold premises', 'Buildings']) {
+    const s = suggestCategory(name);
+    assert.equal(s.category, 'fixed_asset', name);
+    assert.equal(s.sure, true, `${name} needs no question`);
+  }
+  assert.notEqual(suggestCategory('Warehouse stock').category, 'property_resale', '"house" inside "warehouse" is not a house');
+  assert.equal(suggestCategory('Closing stock').category, 'pl_other', 'a P&L stock line is still not property');
+});
+
 test('a bank loan is never mistaken for cash', () => {
   assert.equal(suggestCategory('Bank loan').category, 'loan_next_12m');
   assert.equal(suggestCategory('Bank overdraft').category, 'loan_next_12m');

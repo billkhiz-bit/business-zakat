@@ -19,8 +19,9 @@ Built for the BuildGood Ramadan Global Buildathon (7 to 13 December 2026). All c
   - **Counts** (p.3): cash, money owed to you for goods, money you lent as cash.
   - **Stock** (p.4, 7): at selling price. NZF's way adds your gross margin to cost; the page also shows the
     full selling price, cost ÷ (1 − margin), "to be on the safe side".
-  - **Left out** (p.3): money owed for services, prepayments, fixed assets, goodwill. Property bought to resell
-    counts, at its market value (p.4).
+  - **Property to resell** (p.4): counts in full at the market value you type, with no margin added. A line
+    called just "property" or "land" asks whether you use it or bought it to resell.
+  - **Left out** (p.3): money owed for services, prepayments, fixed assets you use, goodwill.
   - NZF's best way is a stock count on the day; a balance sheet is its last resort (p.6), and the page says so.
     Stock counted at selling price goes in with a margin of 0%.
   - **Comes off** (p.6): debts due now; debts due within 12 months only if paying zakat would stop you paying
