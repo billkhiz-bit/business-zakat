@@ -1,4 +1,4 @@
-// "Hillside Grocers": a made-up corner shop, a sole trader, invented for the demo and the tests.
+// "Hillside Grocers": a made-up business, a sole trader, invented for the demo and the tests.
 // No real business's figures. Sales £310,000 and cost of goods £241,800 give a gross margin of exactly 22%.
 
 export const HILLSIDE = {
