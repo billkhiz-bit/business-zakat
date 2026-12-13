@@ -38,6 +38,9 @@ const RULES = [
   [/^(?!.*\b(plant|equipment|machinery|premises)\b).*\b(propert(y|ies)|land)\b/, 'fixed_asset', 'Do you use it, or did you buy it to resell? Property bought to resell counts (p.4).'],
   [/\b(motor vehicles?|vans?|vehicles?|cars?|fixtures|fittings|equipment|plant|machinery|computers?|property|premises|buildings?|furniture|tools|leasehold|freehold|fixed assets?)\b/, 'fixed_asset'],
   [/\b(prepayments?|prepaid|paid (ahead|in advance)|deposits? paid)\b/, 'prepayment'],
+  // Dead, damaged and undelivered stock and work in progress are valued as they are now (p.4), not at cost plus the
+  // margin, so the owner types that value. Before the plain "stock" rule, which would add the margin.
+  [/\b(dead|damaged|obsolete|undelivered)\b.*\b(stock|inventory|goods)\b|\b(stock|inventory)\b.*\b(dead|damaged|obsolete|undelivered)\b|\b(work in progress|wip)\b/, 'stock_as_is', 'Dead, damaged or undelivered stock and work in progress count at what they’re worth as they are now (p.4). Is this that value?'],
   [/\b(stock|inventory|goods for resale|finished goods)\b/, 'stock'],
   [/\b(trade debtors|debtors|accounts receivable|receivables?|owed by|owed to us|owed to you)\b/, 'trade_debtor', 'For goods, or for services? Money owed for services is left out (p.3).'],
   [/\b(bank|current account|savings|deposit account|cash|till|petty cash|paypal|stripe|sumup|zettle)\b/, 'cash'],

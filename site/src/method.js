@@ -1,7 +1,7 @@
 // The National Zakat Foundation's business zakat method, line by line.
 // Source: NZF, "Zakat for Businesses: A Straightforward Guide for Business Owners" (2025), pages 3 to 8.
 // Every amount is whole pence. Every category keeps the NZF page it rests on, so the result can show its working.
-// The guide only talks about sole owners and partners (p.8); limited companies stop before this code runs (see entityCheck).
+// The guide says who pays only for sole owners and partners (p.8); limited companies stop before this code runs (see entityCheck).
 
 import { mulDivRound } from './money.js';
 
@@ -17,6 +17,9 @@ export const RATE = { num: 25, den: 1000 };
 export const CATEGORIES = {
   cash:           { label: 'Cash (bank and till)', treatment: 'counts', page: '3' },
   stock:          { label: 'Stock bought to resell', treatment: 'stock', page: '4, 7' },
+  // Dead, damaged and undelivered stock and work in progress are valued "at their current state" (p.4), so the
+  // owner types what they're worth as they are now and it counts in full, with no margin added.
+  stock_as_is:    { label: 'Damaged or dead stock', treatment: 'counts', page: '4', note: 'type what it’s worth as it is now' },
   trade_debtor:   { label: 'Owed to you for goods', treatment: 'counts', page: '3' },
   loan_out:       { label: 'Money you lent as cash', treatment: 'counts', page: '3' },
   // Property bought to resell counts at today's market value (p.4), not at cost plus a shop's gross margin, so the
@@ -60,7 +63,8 @@ export function marginFrom({ salesPence, cogsPence, marginPct } = {}) {
 /**
  * Stock bought to resell counts at retail value on the zakat anniversary (p.4). From a balance sheet at cost:
  *   nzf    - NZF's own instruction: add the gross margin percentage to cost (p.7). cost × (1 + m)
- *   retail - the full retail value that margin implies: cost ÷ (1 − m). Higher; "to be on the safe side".
+ *   retail - the full retail value that margin implies: cost ÷ (1 − m). Higher: for an owner who wants to pay a bit
+ *            more on stock to be on the safe side, as NZF advises (p.7).
  * With no margin known, both are the cost (the app asks for the margin before showing a result).
  */
 export function stockValues(costPence, margin) {
@@ -81,8 +85,8 @@ export function stockValues(costPence, margin) {
  *   answers.cannotPayBoth  true when the owner says paying zakat now would stop them paying their debts
  *                          due within the next 12 months
  *
- * NZF p.6, in short: debts due now come off. Debts due within 12 months come off only if paying zakat would
- * stop you paying them ("unless necessary", deduct nothing). Only the non-interest part ever comes off.
+ * NZF p.6, in short: it advises taking nothing off unless necessary. Debts due now come off. Debts due within
+ * 12 months come off only if paying zakat would stop you paying them. Only the non-interest part ever comes off.
  * Next month's rent and bills, loan instalments beyond 12 months, and interest never come off.
  */
 export function liabilityDeduction(line, answers) {
@@ -146,9 +150,11 @@ export function computeZakat({ lines, margin = null, answers = {}, nisabPence = 
   const zakatable = rows.reduce((s, r) => s + r.counts, 0);
   const zakatableRetail = rows.reduce((s, r) => s + r.countsRetail, 0);
   const dueOn = base => (base > 0 ? mulDivRound(base, RATE.num, RATE.den) : 0);
+  // The nisab is checked against all of the owner's zakatable wealth, not the business alone, so a business below
+  // it still shows its 2.5% figure: it is due if the owner's other wealth takes them over. belowNisab flags it.
   const belowNisab = Number.isInteger(nisabPence) && zakatable < nisabPence;
-  const due = belowNisab ? 0 : dueOn(zakatable);
-  const dueRetail = belowNisab ? 0 : dueOn(zakatableRetail);
+  const due = dueOn(zakatable);
+  const dueRetail = dueOn(zakatableRetail);
 
   const shares = splitByShare(due, partners);
 
@@ -197,13 +203,13 @@ export function splitByShare(duePence, partners) {
 }
 
 /**
- * The guide only talks about sole owners and partners (p.8). For anything else the app stops and says where to ask.
- * Returns { ok: true } or { ok: false, reason }.
+ * The guide says who pays only for sole owners and partners (p.8). For anything else the app stops and says where
+ * to ask. Returns { ok: true } or { ok: false, reason }.
  */
 export function entityCheck(kind) {
   if (kind === 'sole_trader' || kind === 'partnership') return { ok: true };
   if (kind === 'limited_company') {
-    return { ok: false, reason: "NZF's business guide only talks about sole owners and partners (p.8). For a limited company, ask a scholar or NZF (ask@nzf.org.uk)." };
+    return { ok: false, reason: "NZF's business guide says who pays only for sole owners and partners (p.8), not for a limited company. Ask a scholar or NZF (ask@nzf.org.uk)." };
   }
   return { ok: false, reason: 'Tell us how the business is set up first.' };
 }

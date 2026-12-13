@@ -35,7 +35,8 @@ test('every line is printed, in order, with its page and what it counted for', (
   const w = run(true);
   assert.deepEqual(w.rows.map(r => r.name), HILLSIDE.lines.map(l => l.name));
   const by = name => w.rows.find(r => r.name === name);
-  assert.match(by('Stock at cost').what, /selling price: cost \+ 22\.00% margin/);
+  assert.match(by('Stock at cost').what, /NZF’s way: cost \+ 22\.00% gross margin/);
+  assert.doesNotMatch(by('Stock at cost').what, /selling price/, 'cost + margin is NZF’s figure, not the selling price');
   assert.equal(by('Stock at cost').counts, '£51,240.00');
   assert.equal(by('Stock at cost').page, 'p.4, 7');
   assert.equal(by('Van and shop fittings').counts, 'left out');
@@ -61,12 +62,16 @@ test('owner can pay both: the 12-month debts stay, £1,532.25', () => {
   assert.match(w.notes.join(' '), /Yes\. So they did not come off/);
 });
 
-test('below the nisab the printout says so and shows £0.00 due', () => {
+test('below the nisab the printout keeps the 2.5% figure and says when it is due', () => {
   const w = run(true, { nisabPence: 6_000_000 });
-  assert.equal(w.due, 0);
+  assert.equal(w.due, 134_975);
   assert.equal(w.belowNisab, true);
-  assert.match(w.notes.join(' '), /Nisab you entered: £60,000\.00\. The zakatable amount is below it/);
-  assert.doesNotMatch(w.notes.join(' '), /safe side/, 'no safe-side figure when nothing is due');
+  assert.match(w.notes.join(' '), /Nisab you entered: £60,000\.00\. The business alone is below it/);
+  assert.match(w.notes.join(' '), /other zakatable wealth/);
+});
+
+test('every printout carries the zakat-anniversary condition (p.7)', () => {
+  assert.match(run(true).notes[0], /zakat anniversary.*obvious changes.*\(p\.7\)/);
 });
 
 test('partners print with their share, and the shares add up to the total', () => {

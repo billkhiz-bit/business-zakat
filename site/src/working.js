@@ -23,9 +23,13 @@ export function countedText(row) {
 
 const pct = margin => (100 * margin.num / margin.den).toFixed(2);
 
+/** NZF's first condition on the balance-sheet route (p.7), on every printout. */
+export const ANNIVERSARY_NOTE = 'Figures as at your zakat anniversary. If your balance sheet is from another date, adjust for any obvious changes since (p.7).';
+
 function whatText(row, margin) {
-  if (row.treatment === 'stock' && margin) return `${row.label}, at selling price: cost + ${pct(margin)}% margin`;
+  if (row.treatment === 'stock' && margin) return `${row.label}, NZF’s way: cost + ${pct(margin)}% gross margin`;
   if (row.category === 'property_resale') return `${row.label}, at the market value you typed`;
+  if (row.category === 'stock_as_is') return `${row.label}, at what you typed it’s worth as it is now`;
   if (row.treatment === 'liability' && row.deductible && row.interestPence > 0) {
     return `${row.label}, less ${formatPence(row.interestPence)} interest`;
   }
@@ -47,7 +51,7 @@ export function buildWorking(r, { cannotPayBoth = null, nisabPence = null, margi
   const countsTotal = r.rows.reduce((s, row) => s + Math.max(0, row.counts), 0);
   const offTotal = r.rows.reduce((s, row) => s + Math.max(0, -row.counts), 0);
 
-  const notes = [];
+  const notes = [ANNIVERSARY_NOTE];
   if (r.margin && r.rows.some(row => row.treatment === 'stock')) {
     notes.push(`Gross margin ${pct(r.margin)}%, from ${marginFrom || 'the sales and cost-of-sales lines'} (p.7).`);
   }
@@ -57,11 +61,11 @@ export function buildWorking(r, { cannotPayBoth = null, nisabPence = null, margi
       : 'Yes. So they did not come off (p.6).'}`);
   }
   if (r.zakatable <= 0) notes.push('After debts, nothing is left to pay zakat on.');
-  if (r.extraForRetail > 0 && !r.belowNisab) {
-    notes.push(`To be on the safe side, at the full selling price of the stock: ${formatPence(r.dueRetail)} (${formatPence(r.extraForRetail)} more).`);
+  if (r.extraForRetail > 0) {
+    notes.push(`To be on the safe side, at the full selling price the margin implies: ${formatPence(r.dueRetail)} (${formatPence(r.extraForRetail)} more). NZF advises paying a bit more on stock (p.7).`);
   }
   if (nisabPence === null) notes.push('Nisab: not entered. Check NZF’s figure for the day you pay.');
-  else if (r.belowNisab) notes.push(`Nisab you entered: ${formatPence(nisabPence)}. The zakatable amount is below it, so no zakat is due on the business alone; add it to your other wealth to check.`);
+  else if (r.belowNisab) notes.push(`Nisab you entered: ${formatPence(nisabPence)}. The business alone is below it: the zakat shown is due if your other zakatable wealth, added to it, reaches the nisab.`);
   else notes.push(`Nisab you entered: ${formatPence(nisabPence)}. The zakatable amount is at or above it.`);
 
   return {

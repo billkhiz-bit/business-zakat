@@ -10,7 +10,7 @@ import { buildWorking, countedText } from './src/working.js';
 
 const $ = id => document.getElementById(id);
 const GROUPS = [
-  ['Counts', ['cash', 'stock', 'property_resale', 'trade_debtor', 'loan_out']],
+  ['Counts', ['cash', 'stock', 'stock_as_is', 'property_resale', 'trade_debtor', 'loan_out']],
   ['Left out', ['service_debtor', 'prepayment', 'fixed_asset', 'intangible']],
   ['Debts', ['due_now', 'due_12m', 'loan_next_12m', 'running_costs', 'loan_later']],
   ['For the gross margin', ['sales', 'cost_of_sales']],
@@ -226,18 +226,18 @@ function update() {
   if (negative.length) return wait(`“${negative[0]}” is negative. If it’s overdrawn, it’s money you owe: choose a kind of debt and type the amount without the minus.`);
   if (missing) return wait(`Choose what each line is: ${missing} left.`);
   if (unconfirmed) return wait(`Check ${plural(unconfirmed, 'line', 'lines')} with a question: say it’s right, or choose another kind.`);
-  if (r.marginMissing) return wait('Add your sales and cost of goods, or your gross margin, to value the stock at its selling price (p.7).');
+  if (r.marginMissing) return wait('Add your sales and cost of goods, or your gross margin, to value the stock NZF’s way (p.7).');
   if (!usable.length) return wait('Add your balance-sheet lines to begin.');
   if (unanswered) return wait('Answer the question below about debts due within 12 months.');
   if (!sharesOk) return wait('Each partner’s share must be a number, and the shares must add up to 100%.');
 
   const shares = r.partners.map(p => h('li', {}, h('span', { text: `${p.name}, ${p.sharePct}%` }), h('b', { text: formatPence(p.due) })));
   let sum = `${formatPence(r.zakatable)} × 2.5%`;
-  if (r.belowNisab) sum = `${formatPence(r.zakatable)} is below the nisab you entered, so no zakat is due on the business alone. Add it to your other wealth to check.`;
-  else if (r.zakatable <= 0) sum = 'After debts, nothing is left to pay zakat on.';
-  const safe = r.extraForRetail > 0 && !r.belowNisab
+  if (r.zakatable <= 0) sum = 'After debts, nothing is left to pay zakat on.';
+  else if (r.belowNisab) sum = `${formatPence(r.zakatable)} × 2.5%. The business alone is below the nisab you entered: this is due if your other zakatable wealth, added to it, reaches the nisab.`;
+  const safe = r.extraForRetail > 0
     ? ['To be on the safe side, at the full selling price of your stock: ', h('b', { text: formatPence(r.dueRetail) }),
-      ` (${formatPence(r.extraForRetail)} more). NZF adds the margin to cost; the full price divides cost by (1 − margin).`]
+      ` (${formatPence(r.extraForRetail)} more). NZF adds the margin to cost and advises paying a bit more on stock (p.7); the full price divides cost by (1 − margin).`]
     : null;
   showResult({ big: formatPence(r.due), sum, safe, shares });
   lastWorking = buildWorking(r, {
@@ -268,7 +268,7 @@ function renderWorking() {
     tot('Counts', formatPence(w.countsTotal)),
     tot('Comes off', formatPence(-w.offTotal), 'off'),
     tot('Zakatable', formatPence(w.zakatable)),
-    tot(w.belowNisab ? 'Zakat due (below the nisab)' : 'Zakat due at 2.5%', formatPence(w.due), 'due')));
+    tot(w.belowNisab ? 'Zakat at 2.5% (business alone below the nisab)' : 'Zakat due at 2.5%', formatPence(w.due), 'due')));
   const shares = w.partners.length
     ? h('table', { class: 'wt' }, h('tbody', {}, w.partners.map(p => tot(`${p.name}, ${p.share}`, p.due)))) : null;
   const notes = h('ul', { class: 'wnotes' }, w.notes.map(n => h('li', { text: n })));

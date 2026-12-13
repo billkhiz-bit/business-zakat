@@ -38,6 +38,17 @@ test('common trial-balance names', () => {
   for (const [name, cat] of Object.entries(want)) assert.equal(suggestCategory(name).category, cat, name);
 });
 
+test('dead, damaged and undelivered stock and work in progress ask for their value as they are now (p.4)', () => {
+  for (const name of ['Damaged stock', 'Stock - dead', 'Obsolete inventory', 'Undelivered stock', 'Work in progress', 'WIP']) {
+    const s = suggestCategory(name);
+    assert.equal(s.category, 'stock_as_is', name);
+    assert.equal(s.sure, false, `${name} waits for the owner`);
+    assert.match(s.ask, /as they are now \(p\.4\)/, name);
+  }
+  assert.equal(suggestCategory('Stock at cost').category, 'stock', 'ordinary stock is unchanged');
+  assert.equal(suggestCategory('Damaged van').category, 'fixed_asset', 'a damaged van is still a van');
+});
+
 test('property bought to resell is its own line, and asks for the market value (p.4)', () => {
   for (const name of ['Properties held for resale', 'Property for sale', 'Development land', 'Stock - properties',
     'Houses for sale', 'Flat for sale', 'Land to resell']) {

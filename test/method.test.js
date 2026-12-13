@@ -75,10 +75,29 @@ test('every line carries its NZF page', () => {
   for (const row of r.rows) assert.ok(row.page && row.page !== '-', row.name);
 });
 
-test('below the nisab the owner types, no zakat is due', () => {
+test('below the nisab the owner types, the 2.5% figure stays on show and is flagged', () => {
+  // The nisab is checked against all the owner's zakatable wealth, so the business alone being under it is not a £0.
   const r = computeZakat({ lines: HILLSIDE.lines, margin, answers: { cannotPayBoth: true }, nisabPence: 6_000_000 });
   assert.equal(r.belowNisab, true);
-  assert.equal(r.due, 0);
+  assert.equal(r.due, 134_975);
+  assert.equal(r.dueRetail, 141_490);
+});
+
+test('damaged or dead stock counts in full at the value typed, with no margin added (p.4)', () => {
+  const lines = [
+    { name: 'Stock at cost', amountPence: 100_000, category: 'stock' },
+    { name: 'Damaged stock', amountPence: 20_000, category: 'stock_as_is' },
+  ];
+  const r = computeZakat({ lines, margin, answers: {} });
+  const row = r.rows.find(x => x.category === 'stock_as_is');
+  assert.equal(row.counts, 20_000);
+  assert.equal(row.countsRetail, 20_000);
+  assert.equal(row.page, '4');
+  assert.equal(r.zakatable, 122_000 + 20_000, 'only the ordinary stock gets the 22% margin');
+});
+
+test('the limited-company stop says the guide covers who pays for sole owners and partners only (p.8)', () => {
+  assert.match(entityCheck('limited_company').reason, /says who pays only for sole owners and partners \(p\.8\)/);
 });
 
 test('a partnership splits the zakat by share (p.8)', () => {
